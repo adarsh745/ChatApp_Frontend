@@ -1,158 +1,8 @@
-// import React, {
-//   Children,
-//   createContext,
-//   useContext,
-//   useEffect,
-//   useState,
-// } from "react";
-// import { axiosInstance } from "../src/lib/axios";
-// import apiClient from "../utils/apiClient";
-// import axios from "axios";
-// import toast from "react-hot-toast";
+// "fullname":"admin",
+//     "email":"admin@2001",
+//     "password":"admin001"
 
-// export const AuthContext = createContext(null);
-
-// export default function AuthProvider({ children }) {
-//   const [authUser, setAuthUser] = useState(null);
-//   // const [token, setToken] = useState(null);
-//   const [isLogin, setIsLogin] = useState(false);
-//   // const [loading, setLoading] = useState(false);
-//   const [isSignUp, setIsSignUp] = useState(false);
-//   // const [updateProfile, setUpdateProfile] = useState(false);
-//   // const [userLogidin, setUserLogedin] = useState(false);
-//   const [isCheckAuth, setIsCheckAuth] = useState(true);
-
-//   //  Check if the user is authenticated
-//   const checkAuth = async () => {
-//     try{
-//        const res = await axios.get("http://localhost:5000/auth/checkuser", {
-//       withCredentials: true,
-//     });
-//     console.log("check Auth in authcontext ", res.data);
-//     setAuthUser(res.data)
-
-//     } catch(err)
-//     {
-//       console.log("error in checkAuth",err)
-//       setIsCheckAuth(false)
-//     }
-   
-//     // setUserLogedin(true)
-//       // setIsCheckAuth(true)
-
-//       // .catch((err) => {
-//       //   console.log("Check user is failed", err);
-//       //   toast.error("checkuser not found");
-//       //   setIsCheckAuth(false);
-//       // });
-//   };
-
-//   //  Signup function
-//   const signupUser = async (formData) => {
-//     // console.log("form data in auth context",formData)
-//     setIsSignUp(true);
-//     const res = await axios.post("http://localhost:5000/auth/user", formData, {
-//       withCredentials: true,
-//     });
-
-//     setAuthUser(res.data)
-//       //  setIsCheckAuth(true)
-
-//       .catch((err) => {
-//         console.log("SignUp failed", err);
-//         toast.error("SignUp failed  . Please check your username or password");
-//         // alert("SignUp failed. Please check your username or password.");
-
-//         setIsSignUp(false);
-//       });
-//   };
-
-//   //Login page
-
-//   const loginUser = async (loginData) => {
-//     // setIsLogin(true);
-//     const res = await axios.post(
-//       "http://localhost:5000/auth/login",
-//       loginData,
-//       { withCredentials: true }
-//     );
-//     console.log("Login successful at authcontext", res);
-//     setAuthUser(res.data)
-//       // setIsCheckAuth(true)
-
-//       .catch((err) => {
-//         console.log("Login failed", err);
-//         alert("Login failed. Please check your username or password.");
-
-//         setIsLogin(false);
-//       });
-//   };
-
-//   //LogOut
-
-//   const logout = async () => {
-//     try{
-//        const res = await axios.get("http://localhost:5000/auth/logout");
-//     console.log("Logout Succesfull", res.data);
-//     toast.success("logout succefull")
-//     setAuthUser(null)
-
-//     }catch(err)
-//     {
-//       console.log("error in logout",err)
-
-//     }
-   
-
-//     // setIsLogin(false)
-//     // setToken(null)
-//     // setAuthUser(null)
-//     // setUserLogedin(false)
-//     // console.log(".......at logout", authUser)
-
-//       // .catch((err) => {
-//       //   console.log("LogOut failed", err);
-//       //   alert("LogOut failed. Please check your username or password.");
-
-//       //   setIsLogin(false);
-//       //   console.log("login ")
-//       // });
-//   };
-
-//   return (
-//     <AuthContext.Provider
-//       value={{
-//         isLogin,
-//         // loading,
-//         isSignUp,
-//         // updateProfile,
-//         isCheckAuth,
-//         checkAuth,
-//         authUser,
-//         signupUser,
-//         loginUser,
-//         logout,
-//         // token,
-//       }}
-//     >
-//       {children}
-//     </AuthContext.Provider>
-//   );
-// }
-
-// export function userAuth() {
-//   const context = useContext(AuthContext);
-//   if (!context) throw new Error("Authcontext not found");
-//   return context;
-// }
-
-
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 
@@ -163,6 +13,11 @@ export default function AuthProvider({ children }) {
   const [isLogin, setIsLogin] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
   const [isCheckAuth, setIsCheckAuth] = useState(true); // auth status loading
+  const [isupdetProfile, setIsUpdateProfile] = useState(false);
+  const [allUsers, setAllusers] = useState([]);
+  const[message , setMessages]=useState([])
+  const[onlineUsers,setOnlineUsers]=useState([])
+
 
   // ✅ Check if user is authenticated
   const checkAuth = async () => {
@@ -173,7 +28,10 @@ export default function AuthProvider({ children }) {
       console.log("✅ Authenticated user:", res.data);
       setAuthUser(res.data);
     } catch (err) {
-      console.log("❌ Not authenticated:", err?.response?.data || err.message);
+      console.log(
+        "❌ Not authenticated...:",
+        err?.response?.data || err.message
+      );
       setAuthUser(null); // clear user
     } finally {
       setIsCheckAuth(false); // done checking
@@ -191,6 +49,7 @@ export default function AuthProvider({ children }) {
       );
       setAuthUser(res.data);
       toast.success("Signup successful");
+      console.log("res in signup", res.data);
     } catch (err) {
       console.log("❌ Signup failed:", err);
       toast.error("Signup failed. Please check your input.");
@@ -201,8 +60,9 @@ export default function AuthProvider({ children }) {
 
   // ✅ Login user
   const loginUser = async (loginData) => {
+    console.log("the login user functioon called at autuh contect ....................")
     try {
-      setIsLogin(true);
+      // setIsLogin(true);
       const res = await axios.post(
         "http://localhost:5000/auth/login",
         loginData,
@@ -210,7 +70,7 @@ export default function AuthProvider({ children }) {
       );
       console.log("✅ Login successful:", res.data);
       setAuthUser(res.data);
-      toast.success("Login successful");
+      // toast.success("Login successful");
     } catch (err) {
       console.log("❌ Login failed:", err);
       toast.error("Login failed. Please check your credentials.");
@@ -233,6 +93,50 @@ export default function AuthProvider({ children }) {
     }
   };
 
+  const updateProfile = async (data) => {
+    console.log("upload profile function caleed");
+    setIsUpdateProfile(true);
+    try {
+      const res = await axios.put("http://localhost:5000/auth/profile", data);
+      console.log("upload profile", res.data);
+      authUser(res.data);
+      toast.success("Profile uploded successfully");
+    } catch (error) {
+      console.log(error);
+      toast.error("error to upload");
+    }
+  };
+
+  const getAllusersExep = async () => {
+    try {
+      const res = await axios.get(
+        "http://localhost:5000/users/getUsersExpet/",
+        { withCredentials: true }
+      );
+      console.log("....all users exept the loginuser at authContext", res.data);
+      setAllusers(res.data);
+    } catch (error) {
+      set;
+      console.log("error to get users", error);
+      toast.error("Failed to get users");
+    }
+  };
+
+
+
+  const getMessageById=async(id)=>
+  {
+    try {
+      console.log("the id is for get messages.........",id)
+      const res=await axios.get(`http://localhost:5000/msg/${id}/`,{withCredentials:true})
+            console.log("....mesaegs by id ", res.data.messages);
+            setMessages(res.data.messages)
+
+    } catch (error) {
+      console.log("error in getMEssages",error)
+    }
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -244,6 +148,15 @@ export default function AuthProvider({ children }) {
         signupUser,
         loginUser,
         logout,
+        onlineUsers,
+        isupdetProfile,
+        updateProfile,
+        getAllusersExep,
+        allUsers,
+        getMessageById,
+            setMessages,
+            message
+
       }}
     >
       {children}

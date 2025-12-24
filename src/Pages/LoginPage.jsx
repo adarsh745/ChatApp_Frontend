@@ -36,12 +36,11 @@ export default function LoginPage() {
 
 
   }
-  if(isLogin)
-  {
-    return toast.success("Login succefull")
-  }
-  return (
-       
+  // if(isLogin===true)
+  // {
+  //   return toast.success("Login succefull")
+  // }
+  return (    
   <>
   <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8 mt-10">
         <div className="sm:mx-auto sm:w-full sm:max-w-sm">
@@ -108,8 +107,8 @@ export default function LoginPage() {
 
           <p className="mt-10 text-center text-sm/6 text-gray-400">
             Not a member?{' '}
-            <a href="/" className="font-semibold text-indigo-400 hover:text-indigo-300">
-              Start a 14 day free trial
+            <a href="/signup" className="font-semibold text-indigo-400 hover:text-indigo-300">
+              I don't have an account
             </a>
           </p>
         </div>
